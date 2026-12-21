@@ -1,0 +1,37 @@
+name: Publish
+
+# Publishes to npm with provenance. Never runs from a pull request: only a
+# published GitHub release or a maintainer's manual dispatch.
+#
+# npm authenticates over OIDC through the package's trusted publisher, so no
+# long-lived credential exists. scripts/setup-npm-publishing.sh configures it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      # Trusted publishing needs npm 11.5.1 or newer; older Node 24 releases bundle npm 11.3.
+      - run: npm install --global "npm@>=11.5.1"
+
+      - run: npm ci
+
+      - run: npm run release:validate
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public
