@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
@@ -100,13 +101,11 @@ const extras = [
 
 describe("theme.css", () => {
   const declarations: Record<string, string> = {};
+  let themeCss = "";
 
   beforeAll(async () => {
-    const content = await readFile(
-      require.resolve("@clhbid/ui/theme.css"),
-      "utf8",
-    );
-    for (const [, name, value] of content.matchAll(
+    themeCss = await readFile(require.resolve("@clhbid/ui/theme.css"), "utf8");
+    for (const [, name, value] of themeCss.matchAll(
       /^\s*(--[\w-]+): (.+);$/gm,
     )) {
       declarations[name] = value;
@@ -132,6 +131,15 @@ describe("theme.css", () => {
 
     // Assert
     expect(output).toContain("@starting-style");
+    expect(themeCss).not.toMatch(/@custom-variant\s+starting\b/);
+  });
+
+  it("sets Open Sans as the font", async () => {
+    // Act
+    const output = await generate(["font-openSans"]);
+
+    // Assert
+    expect(output).toContain('"Open Sans"');
   });
 
   it.each(Object.keys(animation))("defines the %s keyframes", async (name) => {
@@ -152,9 +160,52 @@ describe("theme.css", () => {
   });
 });
 
-describe("./tokens", () => {
-  it("resolves to the built module", () => {
+describe("the package", () => {
+  const pkg = require("../package.json");
+  let packed: string[] = [];
+
+  beforeAll(() => {
+    // npm 11 prints an array of packages, npm 12 an object keyed by name.
+    packed = Object.values<{ files: { path: string }[] }>(
+      JSON.parse(
+        execFileSync(
+          "npm",
+          ["pack", "--dry-run", "--json", "--ignore-scripts"],
+          {
+            encoding: "utf8",
+          },
+        ),
+      ),
+    )
+      .flatMap(({ files }) => files.map(({ path }) => path))
+      .sort();
+  });
+
+  it("ships only the build, readme and licence", () => {
     // Assert
-    expect(require.resolve("@clhbid/ui/tokens")).toMatch(/dist\/tokens\.js$/);
+    expect(packed).toEqual([
+      "LICENSE",
+      "README.md",
+      "dist/theme.css",
+      "dist/tokens.d.ts",
+      "dist/tokens.js",
+      "package.json",
+    ]);
+  });
+
+  it("exports theme.css and the typed tokens from the build", () => {
+    // Assert
+    expect(pkg.exports).toEqual({
+      "./theme.css": "./dist/theme.css",
+      "./tokens": {
+        types: "./dist/tokens.d.ts",
+        default: "./dist/tokens.js",
+      },
+    });
+  });
+
+  it("needs Tailwind 4.1 or later", () => {
+    // Assert
+    expect(pkg.peerDependencies).toEqual({ tailwindcss: "^4.1" });
   });
 });
