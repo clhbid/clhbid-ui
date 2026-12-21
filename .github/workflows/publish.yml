@@ -1,10 +1,7 @@
 name: Publish
 
-# Publishes to npm with provenance. Never runs from a pull request: only a
-# published GitHub release or a maintainer's manual dispatch.
-#
-# npm authenticates over OIDC through the package's trusted publisher, so no
-# long-lived credential exists. scripts/setup-npm-publishing.sh configures it.
+# Publishes over OIDC through npm's trusted publisher, so no long-lived token exists.
+# scripts/setup-npm-publishing.sh configures it; Node 24 bundles the npm 11.5.1+ it needs.
 on:
   release:
     types: [published]
@@ -26,12 +23,9 @@ jobs:
           node-version: 24
           cache: npm
 
-      # Trusted publishing needs npm 11.5.1 or newer; early Node 24 releases bundle npm 11.3.
-      - run: npm install --global npm@^11.5.1
-
       - run: npm ci
 
-      - run: npm run release:validate
+      - run: npm test
 
       - name: Publish to npm
         run: npm publish

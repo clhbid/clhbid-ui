@@ -28,8 +28,6 @@ import { colors } from "@clhbid/ui/tokens";
 colors.orange.DEFAULT; // "#f8b332"
 ```
 
-No JavaScript in the package imports CSS; the app imports `theme.css` itself.
-
 ## Development
 
 Use Node 24 and npm.
@@ -39,7 +37,6 @@ npm ci
 npm run build      # dist/: tokens.js, tokens.d.ts and theme.css
 npm test           # builds, then compiles a fixture stylesheet with Tailwind
 npm run typecheck
-npm run lint
 npm run format
 ```
 
@@ -49,7 +46,7 @@ appends `src/theme.extras.css`, which holds the keyframes, utilities and variant
 ## Publishing setup
 
 `@clhbid/ui` publishes from a GitHub release over npm trusted publishing (OIDC), through the
-`npm-publish` environment, which needs Mark's approval. Run
+`npm-publish` environment, which needs a maintainer's approval. Run
 [`scripts/setup-npm-publishing.sh`](scripts/setup-npm-publishing.sh) twice: once to publish an
 empty `0.0.0` that reserves the name, and again on the day `v0.1.0` is cut, to configure the
 trusted publisher.

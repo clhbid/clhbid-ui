@@ -10,7 +10,7 @@ import {
   colors,
   container,
   fontFamily,
-  translate
+  translate,
 } from "../src/tokens.ts";
 
 const require = createRequire(import.meta.url);
@@ -33,7 +33,7 @@ async function loadStylesheet(id: string, base: string) {
 async function generate(candidates: string[], stylesheet = withTheme) {
   const compiler = await compile(stylesheet, {
     base: import.meta.dirname,
-    loadStylesheet
+    loadStylesheet,
   });
   return compiler.build(candidates);
 }
@@ -51,13 +51,13 @@ const themed = [
   [
     "bg-clhbid-charcoal-light",
     "--color-clhbid-charcoal-light",
-    colors.charcoal.light
+    colors.charcoal.light,
   ],
   ["bg-clhbid-charcoal", "--color-clhbid-charcoal", colors.charcoal.DEFAULT],
   [
     "bg-clhbid-charcoal-dark",
     "--color-clhbid-charcoal-dark",
-    colors.charcoal.dark
+    colors.charcoal.dark,
   ],
   ["bg-clhbid-gray-light", "--color-clhbid-gray-light", colors.gray.light],
   ["bg-clhbid-gray", "--color-clhbid-gray", colors.gray.DEFAULT],
@@ -65,14 +65,14 @@ const themed = [
   [
     "bg-clhbid-silver-light",
     "--color-clhbid-silver-light",
-    colors.silver.light
+    colors.silver.light,
   ],
   ["bg-clhbid-silver", "--color-clhbid-silver", colors.silver.DEFAULT],
   ["bg-clhbid-silver-dark", "--color-clhbid-silver-dark", colors.silver.dark],
   [
     "bg-clhbid-orange-light",
     "--color-clhbid-orange-light",
-    colors.orange.light
+    colors.orange.light,
   ],
   ["text-clhbid-orange", "--color-clhbid-orange", colors.orange.DEFAULT],
   ["bg-clhbid-orange-dark", "--color-clhbid-orange-dark", colors.orange.dark],
@@ -87,7 +87,7 @@ const themed = [
   ["animate-live-dot", "--animate-live-dot", animation["live-dot"]],
   ["animate-slide-in", "--animate-slide-in", animation["slide-in"]],
   ["animate-slide-out", "--animate-slide-out", animation["slide-out"]],
-  ["font-openSans", "--font-openSans", fontFamily.openSans]
+  ["font-openSans", "--font-openSans", fontFamily.openSans],
 ] as const;
 
 const extras = [
@@ -95,7 +95,7 @@ const extras = [
   "shape-optimize-speed",
   "shape-crisp-edges",
   "shape-geometric-precision",
-  "popover-open:hidden"
+  "popover-open:hidden",
 ];
 
 describe("theme.css", () => {
@@ -104,12 +104,12 @@ describe("theme.css", () => {
   beforeAll(async () => {
     const content = await readFile(
       require.resolve("@clhbid/ui/theme.css"),
-      "utf8"
+      "utf8",
     );
     for (const [, name, value] of content.matchAll(
-      /^\s*(--[\w-]+): (.+);$/gm
+      /^\s*(--[\w-]+): (.+);$/gm,
     )) {
-      if (name && value) declarations[name] = value;
+      declarations[name] = value;
     }
   });
 
@@ -122,7 +122,7 @@ describe("theme.css", () => {
       // Assert: Tailwind alone generates it differently, or not at all
       expect(lines).not.toEqual([]);
       expect(lines).not.toEqual(await linesFor(candidate, tailwindOnly));
-    }
+    },
   );
 
   // Built into Tailwind v4, so the theme must not break it rather than define it.
@@ -145,7 +145,9 @@ describe("theme.css", () => {
   it("declares exactly the tokens' values", () => {
     // Assert
     expect(declarations).toEqual(
-      Object.fromEntries(themed.map(([, variable, token]) => [variable, token]))
+      Object.fromEntries(
+        themed.map(([, variable, token]) => [variable, token]),
+      ),
     );
   });
 });
