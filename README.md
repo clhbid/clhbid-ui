@@ -38,7 +38,7 @@ Use Node 24 and npm.
 npm ci
 npm run build      # dist/: tokens.js, tokens.d.ts and theme.css
 npm test           # builds, then compiles a fixture stylesheet with Tailwind
-npm run typecheck  # builds first: the tests import the built tokens
+npm run typecheck
 npm run lint
 npm run format
 ```

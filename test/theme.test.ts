@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
+import { compile } from "tailwindcss";
+import { beforeAll, describe, expect, it } from "vitest";
 import {
   animation,
   borderWidth,
@@ -9,9 +11,7 @@ import {
   container,
   fontFamily,
   translate
-} from "@clhbid/ui/tokens";
-import { compile } from "tailwindcss";
-import { beforeAll, describe, expect, it } from "vitest";
+} from "../src/tokens.ts";
 
 const require = createRequire(import.meta.url);
 
@@ -147,5 +147,12 @@ describe("theme.css", () => {
     expect(declarations).toEqual(
       Object.fromEntries(themed.map(([, variable, token]) => [variable, token]))
     );
+  });
+});
+
+describe("./tokens", () => {
+  it("resolves to the built module", () => {
+    // Assert
+    expect(require.resolve("@clhbid/ui/tokens")).toMatch(/dist\/tokens\.js$/);
   });
 });
