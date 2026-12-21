@@ -4,7 +4,10 @@ import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { compile } from "tailwindcss";
 import { beforeAll, describe, expect, it } from "vitest";
-import {
+import * as tokens from "../src/tokens.ts";
+
+const require = createRequire(import.meta.url);
+const {
   animation,
   borderWidth,
   boxShadow,
@@ -12,9 +15,7 @@ import {
   container,
   fontFamily,
   translate,
-} from "../src/tokens.ts";
-
-const require = createRequire(import.meta.url);
+} = tokens;
 
 const tailwindOnly = `@import "tailwindcss";`;
 // What an app's stylesheet does: Tailwind first, then the package's theme.
@@ -202,6 +203,17 @@ describe("the package", () => {
         default: "./dist/tokens.js",
       },
     });
+  });
+
+  it("exports the built tokens", async () => {
+    // Arrange: a variable keeps typecheck from needing a build
+    const specifier = "@clhbid/ui/tokens";
+
+    // Act
+    const built = await import(specifier);
+
+    // Assert
+    expect({ ...built }).toEqual({ ...tokens });
   });
 
   it("needs Tailwind 4.1 or later", () => {
