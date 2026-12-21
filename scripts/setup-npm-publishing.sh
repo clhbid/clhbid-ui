@@ -198,85 +198,86 @@ finish() {
 # the whole file before the first prompt, so an edit mid-run can't break it.
 # ──────────────────────────────────────────────────────────────────────────
 
-# npm publishing for @clhbid/ui, in two runs. npm can't configure a trusted
-# publisher for a package that doesn't exist yet (npm/cli#8544), so:
-#   run 1, before 0.1.0: a short-lived token in the npm-publish environment
-#   run 2, after 0.1.0:  trusted publisher on npm, then the token goes
-# Each run reads the current state and does whichever comes next.
+# npm publishing for @clhbid/ui, in two runs. npm offers no 2FA-bypass token
+# for the first publish, and a trusted publisher must publish within 2 days of
+# being configured, so:
+#   run 1, now:                      publish an empty 0.0.0 from this machine
+#   run 2, the day v0.1.0 is cut:    configure the trusted publisher
+# Each run reads the registry and does whichever comes next.
 
-REPO="clhbid/clhbid-ui"
 PACKAGE="@clhbid/ui"
-ENVIRONMENT="npm-publish"
-TOKEN_NAME="clhbid-ui bootstrap"
 NPM_TOKENS_URL="https://www.npmjs.com/settings/${NPM_USER:-markbennett}/tokens"
 
-package_published() { npm view "$PACKAGE" version >/dev/null 2>&1; }
-token_in_environment() {
-  gh secret list --repo "$REPO" --env "$ENVIRONMENT" --json name --jq '.[].name' | grep -qx NPM_TOKEN
+published_version() { npm view "$PACKAGE" version 2>/dev/null || true; }
+
+publish_placeholder() {
+  TOTAL_STAGES=3
+  banner "$PACKAGE: reserve the name (run 1 of 2)"
+
+  stage "npm: sign in"
+  if npm whoami >/dev/null 2>&1; then
+    say "Signed in to npm as $(npm whoami)."
+  else
+    say "npm will open a browser to sign you in."
+    npm login
+  fi
+  pause "Continue?"
+
+  stage "npm: publish an empty 0.0.0"
+  say "This publishes a placeholder so the package exists and a trusted publisher can be set."
+  say "npm asks for your 2FA code. Releases from 0.1.0 publish from GitHub Actions over OIDC."
+  local dir; dir=$(mktemp -d)
+  cat > "$dir/package.json" <<JSON
+{
+  "name": "$PACKAGE",
+  "version": "0.0.0",
+  "description": "Placeholder. The first release is 0.1.0.",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/clhbid/clhbid-ui.git" }
 }
+JSON
+  printf '# %s\n\nPlaceholder. The first release is 0.1.0.\n' "$PACKAGE" > "$dir/README.md"
+  if confirm "Publish $PACKAGE@0.0.0 publicly? It can't be unpublished after 72 hours."; then
+    (cd "$dir" && npm publish --access public)
+    printf '  %s✓ published%s %s@0.0.0\n' "$GREEN" "$RESET" "$PACKAGE"
+  else
+    SKIPPED+=("publish $PACKAGE@0.0.0: rerun this script")
+  fi
+  rm -rf "$dir"
 
-set_environment_secret() {
-  printf '%s' "$2" | gh secret set "$1" --repo "$REPO" --env "$ENVIRONMENT" >/dev/null
-  WRITTEN_SECRET+=("$1 ($ENVIRONMENT environment)")
-  printf '  %s✓ set%s %s in the %s environment\n' "$GREEN" "$RESET" "$1" "$ENVIRONMENT"
-}
-
-bootstrap_token() {
-  TOTAL_STAGES=1
-  banner "$PACKAGE: bootstrap npm token (run 1 of 2)"
-
-  stage "npm: granular token for the first publish"
-  say "The first publish of $PACKAGE needs a token. It lives a week, then run 2 removes it."
+  stage "npm: revoke the bootstrap token"
+  say "The 'clhbid-ui bootstrap' token isn't needed; its secret is already deleted."
   open_url "$NPM_TOKENS_URL"
-  step "Generate New Token → Granular Access Token."
-  step "Token name: $TOKEN_NAME. Expiration: 7 days."
-  step "Packages and scopes: Read and write, only the @clhbid scope. Organizations: No access."
-  step "If npm offers 'Bypass two-factor authentication', tick it: CI can't answer a 2FA prompt."
-  step "Generate the token and copy it."
-  ask_secret NPM_TOKEN "Paste the token:"
-  set_environment_secret NPM_TOKEN "$NPM_TOKEN"
-  note "Run this script again after $PACKAGE 0.1.0 is published."
+  step "Delete the 'clhbid-ui bootstrap' token."
+  pause "Deleted it?"
+  note "Run this script again on the day you cut v0.1.0."
 
   finish
 }
 
 trusted_publisher() {
-  TOTAL_STAGES=2
+  TOTAL_STAGES=1
   banner "$PACKAGE: trusted publishing (run 2 of 2)"
 
   stage "npm: trusted publisher"
+  warn "Cut the v0.1.0 release today: an unused trusted publisher expires after 2 days."
   open_url "https://www.npmjs.com/package/$PACKAGE/access"
   step "Under Trusted Publisher, choose GitHub Actions."
   step "Organization or user: clhbid. Repository: clhbid-ui."
-  step "Workflow filename: publish.yml. Environment name: $ENVIRONMENT."
+  step "Workflow filename: publish.yml. Environment name: npm-publish."
   step "Save."
   pause "Saved the trusted publisher?"
-
-  stage "Remove the bootstrap token"
-  if confirm "Delete NPM_TOKEN from the $ENVIRONMENT environment?"; then
-    gh secret delete NPM_TOKEN --repo "$REPO" --env "$ENVIRONMENT"
-    printf '  %s✓ deleted%s NPM_TOKEN\n' "$GREEN" "$RESET"
-  else
-    SKIPPED+=("delete NPM_TOKEN: gh secret delete NPM_TOKEN --repo $REPO --env $ENVIRONMENT")
-  fi
-  open_url "$NPM_TOKENS_URL"
-  step "Delete the '$TOKEN_NAME' token."
-  pause "Deleted it?"
-  note "The next release publishes over OIDC; check its run says so."
+  note "Now publish the v0.1.0 GitHub release and approve its npm-publish deployment."
 
   finish
 }
 
 run_wizard() {
-  if ! package_published && ! token_in_environment; then
-    bootstrap_token
-  elif package_published && token_in_environment; then
-    trusted_publisher
-  elif ! package_published; then
-    say "NPM_TOKEN is set; nothing to do until $PACKAGE 0.1.0 is published."
-  else
-    say "$PACKAGE is published and NPM_TOKEN is gone: setup is complete."
-  fi
+  case "$(published_version)" in
+    "") publish_placeholder ;;
+    0.0.0) trusted_publisher ;;
+    *) say "$PACKAGE $(published_version) is on npm: setup is complete." ;;
+  esac
 }
 
 run_wizard "$@"; exit
