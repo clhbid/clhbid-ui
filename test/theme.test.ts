@@ -19,13 +19,10 @@ const tailwindOnly = `@import "tailwindcss";`;
 // What an app's stylesheet does: Tailwind first, then the package's theme.
 const withTheme = `${tailwindOnly} @import "@clhbid/ui/theme.css";`;
 
+// Bundlers find Tailwind's stylesheet through its `style` export condition; require has none.
 function resolveStylesheet(id: string, base: string) {
-  if (id === "tailwindcss") {
-    const root = dirname(require.resolve("tailwindcss/package.json"));
-    return resolve(root, "index.css");
-  }
   if (id.startsWith(".")) return resolve(base, id);
-  return require.resolve(id);
+  return require.resolve(id === "tailwindcss" ? "tailwindcss/index.css" : id);
 }
 
 async function loadStylesheet(id: string, base: string) {
@@ -105,9 +102,9 @@ describe("theme.css", () => {
   const declarations: Record<string, string> = {};
 
   beforeAll(async () => {
-    const { content } = await loadStylesheet(
-      "@clhbid/ui/theme.css",
-      import.meta.dirname
+    const content = await readFile(
+      require.resolve("@clhbid/ui/theme.css"),
+      "utf8"
     );
     for (const [, name, value] of content.matchAll(
       /^\s*(--[\w-]+): (.+);$/gm

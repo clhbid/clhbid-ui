@@ -34,4 +34,4 @@ jobs:
       - run: npm run release:validate
 
       - name: Publish to npm
-        run: npm publish --provenance --access public
+        run: npm publish

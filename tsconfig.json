@@ -16,7 +16,6 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "rootDir": ".",
-    "outDir": "dist",
     "types": ["node"]
   },
   "include": ["src", "scripts", "test"]

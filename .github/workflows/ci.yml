@@ -21,15 +21,4 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run build
-
-      - run: npm run typecheck
-
-      - run: npm test
-
-      - run: npm run lint
-
-      - run: npm run format
-
-      - name: Verify npm pack file list
-        run: npm pack --dry-run
+      - run: npm run release:validate
