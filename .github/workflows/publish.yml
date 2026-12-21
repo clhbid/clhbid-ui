@@ -26,8 +26,8 @@ jobs:
           node-version: 24
           cache: npm
 
-      # Trusted publishing needs npm 11.5.1 or newer; older Node 24 releases bundle npm 11.3.
-      - run: npm install --global "npm@>=11.5.1"
+      # Trusted publishing needs npm 11.5.1 or newer; early Node 24 releases bundle npm 11.3.
+      - run: npm install --global npm@^11.5.1
 
       - run: npm ci
 

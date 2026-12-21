@@ -1,5 +1,5 @@
 {
-  "importOrder": ["^react$", "<THIRD_PARTY_MODULES>", "^[.]"],
+  "importOrder": ["<THIRD_PARTY_MODULES>", "^[.]"],
   "plugins": ["@ianvs/prettier-plugin-sort-imports"],
   "trailingComma": "none"
 }
