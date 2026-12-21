@@ -40,11 +40,13 @@
     "build": "npm run clean && tsc -p tsconfig.build.json && node scripts/build-theme.ts",
     "pretypecheck": "npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && vitest run",
+    "test:watch": "vitest",
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "prepack": "npm run build",
-    "release:validate": "npm run build && npm run typecheck && npm run lint && npm run format && npm pack --dry-run"
+    "release:validate": "npm run build && npm run typecheck && npm test && npm run lint && npm run format && npm pack --dry-run"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1"
