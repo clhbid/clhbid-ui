@@ -11,32 +11,41 @@ import {
   translate
 } from "@clhbid/ui/tokens";
 import { compile } from "tailwindcss";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 const require = createRequire(import.meta.url);
 
+const tailwindOnly = `@import "tailwindcss";`;
 // What an app's stylesheet does: Tailwind first, then the package's theme.
-const fixture = `@import "tailwindcss"; @import "@clhbid/ui/theme.css";`;
+const withTheme = `${tailwindOnly} @import "@clhbid/ui/theme.css";`;
+
+function resolveStylesheet(id: string, base: string) {
+  if (id === "tailwindcss") {
+    const root = dirname(require.resolve("tailwindcss/package.json"));
+    return resolve(root, "index.css");
+  }
+  if (id.startsWith(".")) return resolve(base, id);
+  return require.resolve(id);
+}
 
 async function loadStylesheet(id: string, base: string) {
-  const path =
-    id === "tailwindcss"
-      ? resolve(
-          dirname(require.resolve("tailwindcss/package.json")),
-          "index.css"
-        )
-      : id.startsWith(".")
-        ? resolve(base, id)
-        : require.resolve(id);
+  const path = resolveStylesheet(id, base);
   return { path, base: dirname(path), content: await readFile(path, "utf8") };
 }
 
-async function generate(candidates: string[]) {
-  const compiler = await compile(fixture, {
+async function generate(candidates: string[], stylesheet = withTheme) {
+  const compiler = await compile(stylesheet, {
     base: import.meta.dirname,
     loadStylesheet
   });
   return compiler.build(candidates);
+}
+
+/** The lines a candidate adds to the stylesheet's output. */
+async function linesFor(candidate: string, stylesheet = withTheme) {
+  const before = new Set((await generate([], stylesheet)).split("\n"));
+  const after = (await generate([candidate], stylesheet)).split("\n");
+  return after.filter((line) => !before.has(line));
 }
 
 // Today's names in www and LiveAuction, each with the token its theme variable holds.
@@ -89,36 +98,57 @@ const extras = [
   "shape-optimize-speed",
   "shape-crisp-edges",
   "shape-geometric-precision",
-  "popover-open:hidden",
-  "starting:opacity-0"
+  "popover-open:hidden"
 ];
 
-const baseline = await generate([]);
-
 describe("theme.css", () => {
-  it.each([...themed.map(([candidate]) => candidate), ...extras])(
-    "generates %s",
-    async (candidate) => {
-      expect(await generate([candidate])).not.toBe(baseline);
-    }
-  );
+  const declarations: Record<string, string> = {};
 
-  it.each(Object.keys(animation))("defines the %s keyframes", async (name) => {
-    expect(await generate([`animate-${name}`])).toContain(
-      `@keyframes ${name} {`
-    );
-  });
-
-  it.each(themed)("%s reads %s from the tokens", async (_, variable, token) => {
+  beforeAll(async () => {
     const { content } = await loadStylesheet(
       "@clhbid/ui/theme.css",
       import.meta.dirname
     );
-    const declarations = new Map(
-      [...content.matchAll(/^\s*(--[\w-]+): (.+);$/gm)].map(
-        ([, name, value]) => [name, value]
-      )
+    for (const [, name, value] of content.matchAll(
+      /^\s*(--[\w-]+): (.+);$/gm
+    )) {
+      if (name && value) declarations[name] = value;
+    }
+  });
+
+  it.each([...themed.map(([candidate]) => candidate), ...extras])(
+    "generates %s from the theme",
+    async (candidate) => {
+      // Act
+      const lines = await linesFor(candidate);
+
+      // Assert: Tailwind alone generates it differently, or not at all
+      expect(lines).not.toEqual([]);
+      expect(lines).not.toEqual(await linesFor(candidate, tailwindOnly));
+    }
+  );
+
+  // Built into Tailwind v4, so the theme must not break it rather than define it.
+  it("keeps the starting: variant", async () => {
+    // Act
+    const output = await generate(["starting:opacity-0"]);
+
+    // Assert
+    expect(output).toContain("@starting-style");
+  });
+
+  it.each(Object.keys(animation))("defines the %s keyframes", async (name) => {
+    // Act
+    const output = await generate([`animate-${name}`]);
+
+    // Assert
+    expect(output).toContain(`@keyframes ${name} {`);
+  });
+
+  it("declares exactly the tokens' values", () => {
+    // Assert
+    expect(declarations).toEqual(
+      Object.fromEntries(themed.map(([, variable, token]) => [variable, token]))
     );
-    expect(declarations.get(variable)).toBe(token);
   });
 });
