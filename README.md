@@ -48,8 +48,8 @@ npm run build-storybook  # storybook-static/, which CI builds on every pull requ
 appends `src/theme.extras.css`, which holds the keyframes, utilities and variants.
 
 The Storybook's reference pages in `stories/` read their values from the tokens and compile
-Tailwind against the built `theme.css`, the way an app does. `test/stories.test.tsx` checks they
-show every token and extra, each on a specimen carrying the class it names.
+Tailwind against the built `theme.css`, the way an app does. `build-storybook` fails if the built
+site comes out without the theme's classes.
 
 ## Publishing setup
 
