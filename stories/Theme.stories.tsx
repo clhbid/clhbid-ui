@@ -12,10 +12,7 @@ import {
 
 // Class names are written out in full so Tailwind finds them; the values come from the tokens.
 
-export default {
-  title: "Theme",
-  parameters: { layout: "padded" },
-} satisfies Meta;
+export default { title: "Theme" } satisfies Meta;
 
 type Story = StoryObj;
 
@@ -81,13 +78,13 @@ export const Colours: Story = {
 export const Typography: Story = {
   render: () => (
     <Specimen name="font-openSans" value={fontFamily.openSans}>
-      <p className="font-openSans text-2xl">
-        The quick brown fox jumps over the lazy dog.
-      </p>
-      <p className="font-openSans text-2xl font-semibold">
-        Farmland sells by tender and online auction.
-      </p>
-      <p className="font-openSans text-2xl font-bold">0123456789 $ , .</p>
+      <div className="font-openSans text-2xl">
+        <p>The quick brown fox jumps over the lazy dog.</p>
+        <p className="font-semibold">
+          Farmland sells by tender and online auction.
+        </p>
+        <p className="font-bold">0123456789 $ , .</p>
+      </div>
     </Specimen>
   ),
 };

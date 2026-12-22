@@ -23,7 +23,7 @@
     "typecheck": "tsc",
     "test": "npm run build && vitest run",
     "format": "prettier --check .",
-    "storybook": "npm run build && storybook dev -p 6006",
+    "storybook": "npm run build && storybook dev",
     "build-storybook": "npm run build && storybook build",
     "prepack": "npm run build"
   },
