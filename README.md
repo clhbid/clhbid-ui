@@ -2,6 +2,8 @@
 
 CLHbid's shared Tailwind theme and design tokens, for clhbid.com and LiveAuction.
 
+See the theme in the [Storybook](https://clhbid.github.io/clhbid-ui/), which deploys from `main`.
+
 ## Usage
 
 ```sh
@@ -38,10 +40,16 @@ npm run build      # dist/: tokens.js, tokens.d.ts and theme.css
 npm test           # builds, then compiles a fixture stylesheet with Tailwind
 npm run typecheck
 npm run format
+npm run storybook  # builds, then serves the Storybook at http://localhost:6006
+npm run build-storybook  # storybook-static/, which CI builds on every pull request
 ```
 
 `src/tokens.ts` is the source of truth. `scripts/build-theme.ts` writes `dist/theme.css` from it and
 appends `src/theme.extras.css`, which holds the keyframes, utilities and variants.
+
+The Storybook's reference pages in `stories/` read their values from the tokens and compile
+Tailwind against the built `theme.css`, the way an app does. `test/stories.test.tsx` checks they
+show every token.
 
 ## Publishing setup
 
