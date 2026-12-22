@@ -1,0 +1,31 @@
+name: Publish
+
+# Publishes over OIDC through npm's trusted publisher, so no long-lived token exists.
+# scripts/setup-npm-publishing.sh configures it; Node 24 bundles the npm 11.5.1+ it needs.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm test
+
+      - name: Publish to npm
+        run: npm publish

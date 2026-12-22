@@ -1,0 +1,52 @@
+/* Appended to the generated @theme. Generic: nothing here may be specific to one app. */
+
+@theme {
+  @keyframes live-ping {
+    75%,
+    100% {
+      opacity: 0;
+      transform: scale(1.6);
+      background-color: var(--color-clhbid-orange);
+    }
+  }
+  @keyframes live-dot {
+    75%,
+    100% {
+      background-color: var(--color-clhbid-orange);
+    }
+  }
+  @keyframes slide-in {
+    0% {
+      transform: translateX(100%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+  @keyframes slide-out {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+}
+
+@utility shape-auto {
+  shape-rendering: auto;
+}
+
+@utility shape-optimize-speed {
+  shape-rendering: optimizeSpeed;
+}
+
+@utility shape-crisp-edges {
+  shape-rendering: crispEdges;
+}
+
+@utility shape-geometric-precision {
+  shape-rendering: geometricPrecision;
+}
+
+@custom-variant popover-open (&:popover-open);

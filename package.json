@@ -1,0 +1,42 @@
+{
+  "name": "@clhbid/ui",
+  "version": "0.1.0",
+  "description": "CLHbid's shared Tailwind theme and design tokens",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/clhbid/clhbid-ui.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    "./theme.css": "./dist/theme.css",
+    "./tokens": {
+      "types": "./dist/tokens.d.ts",
+      "default": "./dist/tokens.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-theme.ts",
+    "typecheck": "tsc",
+    "test": "npm run build && vitest run",
+    "format": "prettier --check .",
+    "prepack": "npm run build"
+  },
+  "peerDependencies": {
+    "tailwindcss": "^4.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
