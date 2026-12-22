@@ -73,7 +73,7 @@ describe("the theme's reference pages", () => {
     expect(pages).toContain(`>${path}<`);
   });
 
-  it("render each specimen with the class it names, from Storybook's stylesheet", async () => {
+  it("render each specimen with a class it names that preview.css compiles", async () => {
     // Arrange
     const stylesheet = read("../.storybook/preview.css");
 

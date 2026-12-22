@@ -24,7 +24,7 @@
     "test": "npm run build && vitest run",
     "format": "prettier --check .",
     "storybook": "npm run build && storybook dev",
-    "build-storybook": "npm run build && storybook build",
+    "build-storybook": "npm run build && storybook build && grep -q '\\.bg-clhbid-orange{' storybook-static/assets/*.css",
     "prepack": "npm run build"
   },
   "peerDependencies": {
