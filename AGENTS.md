@@ -20,8 +20,7 @@ This package's design decisions live in clhbid.com: [ADR 0009](https://github.co
 ## Storybook
 
 The [Storybook](https://clhbid.github.io/clhbid-ui/) documents everything the package ships, and
-stays in use only while it keeps up. www dropped its own twice for want of upkeep, in
-clhbid/clhbid.com#1230 and clhbid/clhbid.com#1420. So:
+is only used while it keeps up, so:
 
 - every component the package exports has a story;
 - every token group appears on a reference page in `stories/`, reading its values from the tokens;
