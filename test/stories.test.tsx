@@ -1,7 +1,9 @@
 import { composeStories } from "@storybook/react-vite";
-import { readFileSync } from "node:fs";
+import { globSync, readFileSync } from "node:fs";
+import { matchesGlob, relative } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import main from "../.storybook/main.ts";
 import * as tokens from "../src/tokens.ts";
 import * as stories from "../stories/Theme.stories.tsx";
 import { linesFor } from "./tailwind.ts";
@@ -95,4 +97,27 @@ describe("the theme's reference pages", () => {
       ),
     ).not.toEqual([]);
   });
+});
+
+// Storybook builds an empty site, and exits 0, when its globs miss the stories.
+it("Storybook loads every story file", () => {
+  // Arrange
+  const storybookDir = new URL("../.storybook", import.meta.url).pathname;
+  const entries = Array.isArray(main.stories) ? main.stories : [];
+  const patterns = entries.filter((entry) => typeof entry === "string");
+
+  // Act
+  const files = globSync("**/*.stories.tsx", {
+    exclude: (name) => name === "node_modules",
+  });
+  const missed = files.filter(
+    (file) =>
+      !patterns.some((pattern) =>
+        matchesGlob(relative(storybookDir, file), pattern),
+      ),
+  );
+
+  // Assert
+  expect(files).not.toEqual([]);
+  expect(missed).toEqual([]);
 });
