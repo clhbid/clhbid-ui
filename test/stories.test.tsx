@@ -1,8 +1,10 @@
 import { composeStories } from "@storybook/react-vite";
+import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as tokens from "../src/tokens.ts";
 import * as stories from "../stories/Theme.stories.tsx";
+import { linesFor } from "./tailwind.ts";
 
 /** Each value replaced by its path, such as colors.orange.DEFAULT, so a value typed into a story fails. */
 function withPaths(group: string, values: object): Record<string, unknown> {
@@ -32,17 +34,65 @@ function leaves(values: object): string[] {
   );
 }
 
+const read = (path: string) =>
+  readFileSync(new URL(path, import.meta.url), "utf8");
+
+const extras = [
+  ...read("../src/theme.extras.css").matchAll(
+    /@(?:utility|custom-variant) ([\w-]+)/g,
+  ),
+].map(([, name]) => name);
+
+/** Each specimen's caption, with the classes inside its figure. */
+function specimensIn(pages: string) {
+  return [...pages.matchAll(/<figure[^>]*>(.*?)<\/figure>/gs)].map(
+    ([, figure]) => ({
+      name: figure.match(/<figcaption[^>]*><code>([^<]+)<\/code>/)?.[1] ?? "",
+      classes: [...figure.matchAll(/class="([^"]*)"/g)].flatMap(([, list]) =>
+        list.split(" "),
+      ),
+    }),
+  );
+}
+
 describe("the theme's reference pages", () => {
   let pages = "";
+  let specimens: ReturnType<typeof specimensIn> = [];
 
   beforeAll(() => {
     pages = Object.values(composeStories(stories))
       .map((Story) => renderToStaticMarkup(<Story />))
       .join("\n");
+    specimens = specimensIn(pages);
   });
 
   it.each(leaves(tokens))("show %s from the tokens", (path) => {
     // Assert
     expect(pages).toContain(`>${path}<`);
+  });
+
+  it("render each specimen with the class it names, from Storybook's stylesheet", async () => {
+    // Arrange
+    const stylesheet = read("../.storybook/preview.css");
+
+    // Act
+    const unstyled = [];
+    for (const { name, classes } of specimens) {
+      if (!classes.includes(name) || !(await linesFor(name, stylesheet)).length)
+        unstyled.push(name);
+    }
+
+    // Assert
+    expect(specimens).not.toEqual([]);
+    expect(unstyled).toEqual([]);
+  });
+
+  it.each(extras)("show the %s extra", (extra) => {
+    // Assert
+    expect(
+      specimens.filter(
+        ({ name }) => name === extra || name.startsWith(`${extra}:`),
+      ),
+    ).not.toEqual([]);
   });
 });

@@ -49,7 +49,7 @@ appends `src/theme.extras.css`, which holds the keyframes, utilities and variant
 
 The Storybook's reference pages in `stories/` read their values from the tokens and compile
 Tailwind against the built `theme.css`, the way an app does. `test/stories.test.tsx` checks they
-show every token.
+show every token and extra, each on a specimen carrying the class it names.
 
 ## Publishing setup
 
