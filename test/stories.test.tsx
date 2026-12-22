@@ -4,14 +4,14 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import * as tokens from "../src/tokens.ts";
 import * as stories from "../stories/Theme.stories.tsx";
 
-/** Each token's value replaced by its path, so a value typed into a story can't pass for it. */
-function marked(group: string, values: object): Record<string, unknown> {
+/** Each value replaced by its path, such as colors.orange.DEFAULT, so a value typed into a story fails. */
+function withPaths(group: string, values: object): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(values).map(([key, value]) => [
       key,
       typeof value === "string"
         ? `${group}.${key}`
-        : marked(`${group}.${key}`, value),
+        : withPaths(`${group}.${key}`, value),
     ]),
   );
 }
@@ -21,7 +21,7 @@ vi.mock("../src/tokens.ts", async (importOriginal) => {
   return Object.fromEntries(
     Object.entries(original).map(([group, values]) => [
       group,
-      marked(group, values),
+      withPaths(group, values),
     ]),
   );
 });
@@ -41,7 +41,6 @@ describe("the theme's reference pages", () => {
       .join("\n");
   });
 
-  // The mock makes each value its path, such as colors.orange.DEFAULT.
   it.each(leaves(tokens))("show %s from the tokens", (path) => {
     // Assert
     expect(pages).toContain(`>${path}<`);
