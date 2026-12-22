@@ -23,6 +23,8 @@
     "typecheck": "tsc",
     "test": "npm run build && vitest run",
     "format": "prettier --check .",
+    "storybook": "npm run build && storybook dev -p 6006",
+    "build-storybook": "npm run build && storybook build",
     "prepack": "npm run build"
   },
   "peerDependencies": {
@@ -33,10 +35,18 @@
     "provenance": true
   },
   "devDependencies": {
+    "@storybook/react-vite": "^11.1.0",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
     "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.1.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
 }
