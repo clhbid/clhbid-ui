@@ -17,11 +17,21 @@ Name things with the terms in the [glossary](GLOSSARY.md), which links to CLHbid
 
 This package's design decisions live in clhbid.com: [ADR 0009](https://github.com/clhbid/clhbid.com/blob/main/docs/adr/0009-shared-theme-package.md) and the [shared components research](https://github.com/clhbid/clhbid.com/blob/main/docs/research/shared-components.md).
 
+## Storybook
+
+The [Storybook](https://clhbid.github.io/clhbid-ui/) documents everything the package ships, and
+stays in use only while it keeps up. www dropped its own twice for want of upkeep, in
+clhbid/clhbid.com#1230 and clhbid/clhbid.com#1420. So:
+
+- every component the package exports has a story;
+- every token group appears on a reference page in `stories/`, reading its values from the tokens;
+- both land in the same pull request as the component or tokens.
+
 ## Before finishing work
 
 1. Review the change for clarity, maintainability, fitness for purpose, and unnecessary duplication.
 2. Add or update tests for changed behaviour.
-3. Run `npm run typecheck`, `npm test` and `npm run format` with Node 24, as `README.md` documents. Fix failures introduced by the change.
+3. Run `npm run typecheck`, `npm test`, `npm run format` and `npm run build-storybook` with Node 24, as `README.md` documents. Fix failures introduced by the change.
 4. Push the branch and open or update a pull request that references the issue. Use the `open-pr` skill.
 5. Request review from a human maintainer and end the run in exactly one state below.
 
