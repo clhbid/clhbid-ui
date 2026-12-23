@@ -59,6 +59,8 @@ const swatches = [
   ["bg-clhbid-orange", colors.orange.DEFAULT],
   ["bg-clhbid-orange-dark", colors.orange.dark],
   ["bg-clhbid-white", colors.white.DEFAULT],
+  ["bg-clhbid-error", colors.error.DEFAULT],
+  ["bg-clhbid-success", colors.success.DEFAULT],
 ] as const;
 
 export const Colours: Story = {

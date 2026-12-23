@@ -79,6 +79,8 @@ const themed = [
   ["text-clhbid-orange", "--color-clhbid-orange", colors.orange.DEFAULT],
   ["bg-clhbid-orange-dark", "--color-clhbid-orange-dark", colors.orange.dark],
   ["text-clhbid-white", "--color-clhbid-white", colors.white.DEFAULT],
+  ["text-clhbid-error", "--color-clhbid-error", colors.error.DEFAULT],
+  ["bg-clhbid-success", "--color-clhbid-success", colors.success.DEFAULT],
   ["max-w-clhbid-full", "--container-clhbid-full", container["clhbid-full"]],
   ["border-12", "--border-width-12", borderWidth["12"]],
   ["border-16", "--border-width-16", borderWidth["16"]],
