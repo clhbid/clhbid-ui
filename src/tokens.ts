@@ -28,6 +28,12 @@ export const colors = {
   white: {
     DEFAULT: "#ffffff",
   },
+  error: {
+    DEFAULT: "#ef4444",
+  },
+  success: {
+    DEFAULT: "#22c55e",
+  },
 } as const;
 
 export const fontFamily = {
